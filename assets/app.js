@@ -28,7 +28,7 @@ document.body.addEventListener('click',e=>{
 paint();
 // 首页：搜索 + 收藏
 if(window.SEARCH){const M=$('#main'),home=M.innerHTML;
- const lab=k=>({news:'新闻','java-ai':'工具',hardware:'硬件','mac-ios':'软件',github:'GitHub',discover:'发现',week:'周讲义',k8s:'专项'})[k]||k;
+ const lab=k=>({news:'新闻','java-ai':'工具',hardware:'硬件','mac-ios':'软件',github:'GitHub',discover:'发现',week:'周讲义',k8s:'专项',ansible:'专题'})[k]||k;
  const row=x=>`<div class="card"><h4><a href="${x.u?esc(x.u):ROOT+x.p}"${x.u?' target="_blank" rel="noopener"':''}>${esc(x.t)}</a></h4><div class="from"><a href="${ROOT}${x.p}">${lab(x.k)} · ${x.d}${x.s?' · '+esc(x.s):''} →</a></div>${x.g?`<div class="foot">${x.g.split('|').map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}</div>`;
  $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){M.innerHTML=home;window.renderFav();window.renderDone();paint();return}
   const r=SEARCH.filter(x=>(x.t+' '+(x.g||'')+' '+(x.s||'')).toLowerCase().includes(q));

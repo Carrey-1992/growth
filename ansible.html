@@ -1,0 +1,513 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ansible、Playbook 与 Jinja2 · 成长学习站</title>
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="成长学习站">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
+<link rel="alternate" type="application/rss+xml" title="成长学习站" href="feed.xml">
+<link rel="stylesheet" href="assets/style.css">
+<style>.lec h3{margin-top:1.2em}.lec p,.lec li{line-height:1.75}.four .card h4{margin:0 0 6px}details.ans{margin:6px 0 12px}details.ans summary{cursor:pointer;opacity:.8}.todo{border-left:4px solid #e0a800;padding:8px 12px;margin:12px 0;background:rgba(224,168,0,.08)}table.t{border-collapse:collapse;width:100%}table.t td,table.t th{border:1px solid rgba(128,128,128,.3);padding:6px 8px;text-align:left;vertical-align:top}
+.chain{list-style:none;margin:12px 0 6px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chain li,.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.chain .n{display:block;font-size:12px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.chain b,.step b{display:block;font-size:14px;line-height:1.45;margin-bottom:4px}
+.chain span,.step span{display:block;color:var(--muted);font-size:13px;line-height:1.55}
+.chain li.mark,.step.mark{border-color:var(--acc);background:var(--soft)}
+figure.flow,figure{margin:12px 0}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.branch{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);min-width:0}
+.blabel{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 8px}
+.step{margin:0 0 8px}.step:last-child{margin-bottom:0}
+.join{text-align:center;font-size:13px;color:var(--muted);margin:12px 0 10px}
+.chain-cap{color:var(--muted);font-size:13px;margin:8px 0 0}
+@media(max-width:820px){.chain,.branches{grid-template-columns:1fr}}
+</style>
+<script>document.documentElement.dataset.theme=localStorage.getItem('bf_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script></head>
+<body data-root=""><header><div class="bar"><a class="logo" href="index.html">🌱 成长学习站</a>
+<div class="search"><input id="q" placeholder="搜索 12 周讲义（标题/主题）…" autocomplete="off"></div><a class="rssbtn" href="feed.xml" title="RSS 订阅">RSS</a><button class="btn" id="menu" aria-label="打开目录" aria-expanded="false">☰ 目录</button><button class="btn" id="theme" title="切换主题">🌓</button></div></header>
+<button type="button" class="scrim" id="scrim" hidden aria-label="关闭目录"></button>
+<div class="wrap"><aside id="side"><div class="dw" data-dw="todo"><button class="dwh" type="button" data-dw="todo"><i>☑</i><span>待办</span><b class="bdg" id="bdg-todo">0</b><em class="arr"></em></button><div class="dwb"><a class="nbtn" data-nav="todo" href="todo.html"><i>📋</i><span>练习待办</span><small class="sub">未完成 <b id="bdg-todo2">0</b></small></a><a class="wk tdl" data-td="grafana-home" href="todo.html#td-grafana-home"><span>Grafana 家里电脑练习</span><small class="frac">0/5</small></a><a class="wk tdl" data-td="k8s-lab" href="todo.html#td-k8s-lab"><span>K8s 专项实验（家里电脑）</span><small class="frac">0/5</small></a><a class="wk tdl" data-td="ai-coding" href="todo.html#td-ai-coding"><span>AI Coding 工程化：Superpowers / Matt Pocock skills / OpenSpec</span><small class="frac">0/6</small></a><a class="wk tdl" data-td="ansible" href="todo.html#td-ansible"><span>Ansible / Playbook / Jinja2</span><small class="frac">0/5</small></a></div></div><div class="dw" data-dw="sp"><button class="dwh" type="button" data-dw="sp"><i>🎯</i><span>专项</span><b class="bdg" id="bdg-sp">0</b><em class="arr"></em></button><div class="dwb"><a class="nbtn" href="k8s.html"><i>☸</i><span>总览</span><b class="bdg" id="bdg-k8s">0/4</b></a><a class="wk path" href="k8s-path.html"><span>★ 近期路线 · 命令与排障</span></a><a class="wk" href="k8s-lab.html"><span>🧪 实验环境 · learn 集群</span></a><a class="wk" href="k8s-ci.html"><span>🚀 CI/CD · GitLab CI + Argo CD</span></a><a class="wk km" data-km="k8s-01" href="k8s-01.html"><span>模块1 · 核心与 API</span><i class="ok">✓</i></a><a class="wk km" data-km="k8s-02" href="k8s-02.html"><span>模块2 · 调度器</span><i class="ok">✓</i></a><a class="wk km" data-km="k8s-03" href="k8s-03.html"><span>模块3 · 多租户与配额</span><i class="ok">✓</i></a><a class="wk km" data-km="k8s-04" href="k8s-04.html"><span>模块4 · 批任务与异构资源</span><i class="ok">✓</i></a></div></div><div class="dw" data-dw="learn"><button class="dwh" type="button" data-dw="learn"><i>📚</i><span>学习</span><b class="bdg" id="bdg-learn">0</b><em class="arr"></em></button><div class="dwb"><a class="nbtn on" data-nav="home" href="index.html"><i>🏠</i><span>首页</span></a><a class="nbtn" href="ai.html"><i>✦</i><span>AI 自学</span></a><a class="nbtn on" href="ansible.html"><i>⚙</i><span>Ansible / Jinja2</span></a><a class="nbtn" id="nav-map" href="index.html#map"><i>🗺</i><span>完整知识地图</span></a><div class="dw sub" data-dw="ph1" data-ws="1,2,3,4"><button class="dwh dwh2" type="button" data-dw="ph1"><span>阶段一 · AI 研发效能<small>第1–4周</small></span><b class="bdg" data-phc="1">0/4</b><em class="arr"></em></button><div class="dwb"><a class="wk" data-wk="1" href="week-01.html"><span>第1周 · AI 编码代理原理</span><i class="ok">✓</i></a><a class="wk" data-wk="2" href="week-02.html"><span>第2周 · MCP 协议</span><i class="ok">✓</i></a><a class="wk" data-wk="3" href="week-03.html"><span>第3周 · Prompt、Skill 与 RAG 入门</span><i class="ok">✓</i></a><a class="wk" data-wk="4" href="week-04.html"><span>第4周 · AI 代码评审与质量门禁</span><i class="ok">✓</i></a></div></div><div class="dw sub" data-dw="ph2" data-ws="5,6,7,8"><button class="dwh dwh2" type="button" data-dw="ph2"><span>阶段二 · 分布式原理<small>第5–8周</small></span><b class="bdg" data-phc="2">0/4</b><em class="arr"></em></button><div class="dwb"><a class="wk" data-wk="5" href="week-05.html"><span>第5周 · 一致性模型与 CAP</span><i class="ok">✓</i></a><a class="wk" data-wk="6" href="week-06.html"><span>第6周 · Raft 共识</span><i class="ok">✓</i></a><a class="wk" data-wk="7" href="week-07.html"><span>第7周 · 分布式事务</span><i class="ok">✓</i></a><a class="wk" data-wk="8" href="week-08.html"><span>第8周 · 复制与分片</span><i class="ok">✓</i></a></div></div><div class="dw sub" data-dw="ph3" data-ws="9,10,11,12"><button class="dwh dwh2" type="button" data-dw="ph3"><span>阶段三 · 存储与高并发<small>第9–12周</small></span><b class="bdg" data-phc="3">0/4</b><em class="arr"></em></button><div class="dwb"><a class="wk" data-wk="9" href="week-09.html"><span>第9周 · MySQL 引擎与 MVCC</span><i class="ok">✓</i></a><a class="wk" data-wk="10" href="week-10.html"><span>第10周 · Redis 与缓存一致性</span><i class="ok">✓</i></a><a class="wk" data-wk="11" href="week-11.html"><span>第11周 · Kafka 设计 + 可观测性入门</span><i class="ok">✓</i></a><a class="wk" data-wk="12" href="week-12.html"><span>第12周 · 限流熔断降级 + 架构方法入门 + 总复盘</span><i class="ok">✓</i></a></div></div></div></div><div class="dw small" data-dw="fav"><button class="dwh" type="button" data-dw="fav"><i>⭐</i><span>收藏与完成</span><b class="bdg" id="bdg-fd">0</b><em class="arr"></em></button><div class="dwb"><a class="nbtn" data-nav="fav" href="index.html#fav"><i>★</i><span>我的收藏</span><b class="bdg" id="bdg-fav">0</b></a><a class="nbtn" data-nav="done" href="index.html#done"><i>✓</i><span>已完成</span><b class="bdg" id="bdg-done">0</b></a></div></div></aside><main id="main"><div class="tnav"><a class="tb" href="index.html">🏠 首页</a><a class="tb" href="#chain">链路图</a><a class="tb" href="#with-k8s">和 K8s、Nacos</a><a class="tb" href="#path">学习路线</a><a class="tb" href="todo.html#td-ansible">练习待办</a></div>
+<h1>Ansible、Playbook 与 Jinja2</h1>
+<div class="meta">给已经会写 Java 服务的人。目标是讲清这三样东西是什么、为什么要这样拆，以及它们怎么串成一次部署。按完成情况往下做，不按日历催。</div>
+<div class="note">贯穿例子是一件具体的事：把一个叫 <code>order-api</code> 的 Java 服务部署到多台 Linux 上，用 systemd 拉起。地址、命名空间、机器名都用 <code>example.com</code> 占位。页面不写任何真实环境的主机、路径或内部文档。</div>
+<p>你可以先把三个名字当成三种不同的活。Ansible 是装在控制机上的自动化工具，通过 SSH 去管别的机器。Playbook 是你交给它的那份「机器最终应该长什么样」的清单，里面按顺序写着 play 和 task。Jinja2 是填空语言：同一份配置模板，配上每台机器、每个环境不同的变量，渲染成真正落地的文件。</p>
+
+<h2 id="chain">整条链路</h2>
+<figure>
+<ol class="chain">
+<li><span class="n">1 · 控制机</span><b>ansible-playbook</b><span>Ansible 装在这台机器上。你在这里执行命令，不在每台业务机上装一套 Ansible。</span></li>
+<li><span class="n">2 · 操作哪些机器</span><b>inventory</b><span>主机和分组的名单。play 用组名选出这次要动的机器，例如 <code>app</code> 组里的两台。</span></li>
+<li><span class="n">3 · 填什么值</span><b>变量</b><span>端口、安装目录、Nacos 地址、命名空间。同一份 playbook 靠这些值区分环境。</span></li>
+<li><span class="n">4 · 按什么顺序做</span><b>play 里的 task</b><span>playbook 从上到下跑每个 play。每个 play 再从上到下跑 task。一个 task 调用一个 module。</span></li>
+<li class="mark"><span class="n">5 · 配置怎么生成</span><b>Jinja2，发生在控制机</b><span>template 模块先在控制机上把 <code>.j2</code> 模板和变量渲染成文本，再把结果送到目标机。目标机不需要安装 Jinja2。</span></li>
+<li><span class="n">6 · 进程谁拉起</span><b>systemd</b><span>unit 写好后，由 systemd 启动 Java 进程，并在进程退出后按 unit 里的策略拉起。Ansible 不代替 systemd 常驻。</span></li>
+</ol>
+<figcaption class="chain-cap">窄屏时这六格改成上下排列，顺序仍是 1 到 6。</figcaption>
+</figure>
+<p>用一句白话串起来：你在控制机上运行 <code>ansible-playbook</code>。它先看 inventory，确定要登录哪些机器，再带上变量。然后按照 playbook 里 play 和 task 的顺序，通过 SSH 在目标机上执行 module。碰到 template 模块时，Jinja2 在控制机上把模板渲染成 <code>app.env</code> 这样的启动配置，模块只负责把已经渲染好的文件放到目标机。目录、jar、配置和 unit 都到位之后，systemd 按 unit 把 <code>java -jar</code> 拉起来。</p>
+<p>这和你平时写的安装脚本有一个关键差别。脚本通常是「再执行一遍这些命令」。Ansible 的多数 module 先看目标是不是已经符合描述，符合就不动。所以同一份 playbook 可以既用于第一次安装，也用于以后的升级。第二次什么都没变时，任务会显示 <code>ok</code>，而不是再复制一遍、再重启一遍。</p>
+
+<h2 id="with-k8s">和 K8s、Nacos 怎么串起来</h2>
+<p>这三样东西各管一段，叠在同一条 Java 服务的启动链上。</p>
+<ul>
+<li><b>Ansible</b> 负责把软件放到机器上并让它跑起来。它管目录、jar、启动配置、systemd unit。这是部署交付。</li>
+<li><b>K8s</b> 负责把已经做成容器的服务调度到集群里，并维持你在清单里写的副本数、探针和挂载。它管的是 Pod，不是某台机器上的 systemd 服务。</li>
+<li><b>Nacos</b> 是配置中心，也是服务注册与发现。进程起来之后，按自己的启动配置去 Nacos 拉取业务配置，并把自己的地址登记上去，让别的服务能找到它。</li>
+</ul>
+<figure class="flow" aria-label="两条部署路径汇合到启动、Nacos 和对外服务">
+<div class="branches">
+<div class="branch">
+<p class="blabel">路径 A · 装到 Linux 机器上</p>
+<div class="step"><b>Ansible playbook</b><span>在目标机建立目录，放入 jar。</span></div>
+<div class="step mark"><b>Jinja2 在这一步起作用</b><span>控制机把模板渲染成启动配置：连哪个 Nacos、用哪个命名空间、监听哪个端口。systemd 的 unit 也可以由同一份模板生成。</span></div>
+<div class="step"><b>systemd 拉起进程</b><span>unit 里的 <code>ExecStart</code> 运行 <code>java -jar</code>。进程挂了由 systemd 处理。</span></div>
+</div>
+<div class="branch">
+<p class="blabel">路径 B · 跑在 K8s 集群里</p>
+<div class="step"><b>Helm 用 Go template</b><span>chart 的 <code>templates/</code> 加上 values，生成 Deployment、ConfigMap、Secret。这里的模板语言是 Go template，语法和 Jinja2 不同。</span></div>
+<div class="step"><b>清单进集群</b><span>Deployment 说明要跑哪个镜像、几个副本。启动所需的地址和命名空间放进 ConfigMap 或 Secret，挂进容器。</span></div>
+<div class="step"><b>kubelet 拉起容器</b><span>这一段由 K8s 维持期望状态。这条路径不写 systemd unit。</span></div>
+</div>
+</div>
+<p class="join">两条路径在这里汇合：进程已经起来，手里有一份启动配置</p>
+<div class="step"><b>连接 Nacos</b><span>进程按启动配置里的地址和命名空间，拉取业务配置（超时、开关、下游地址），并把自己注册成一个实例。</span></div>
+<div class="step"><b>对外提供服务</b><span>调用方通过服务发现拿到实例地址。业务配置以后在 Nacos 里改，不必为了改一个开关重新渲染 unit 或重新发布 Deployment。</span></div>
+<figcaption class="chain-cap">Jinja2 只画在路径 A 的渲染那一格。路径 B 对应的「模板加变量」发生在 Helm 里，用的是 Go template。</figcaption>
+</figure>
+<p>把 <code>order-api</code> 走一遍路径 A。Playbook 在 <code>app-a.example.com</code> 和 <code>app-b.example.com</code> 上创建 <code>/opt/order-api</code>，拷贝 jar，渲染出类似这样的启动配置：</p>
+<pre class="cmp">APP_NAME=order-api
+APP_PORT=8080
+NACOS_SERVER=nacos.example.com
+NACOS_NAMESPACE=dev</pre>
+<p>systemd 用 <code>EnvironmentFile</code> 把这四行交给进程，再执行 <code>java -jar</code>。进程起来后拿这四行去找 Nacos：在命名空间 <code>dev</code> 里读取自己的业务配置，例如 Data ID 为 <code>order-api.yaml</code> 的那一份，然后把本机地址注册为服务 <code>order-api</code> 的一个实例。Nacos 官方概念里，Namespace 用来隔离不同环境的配置，Data ID 标识一份配置集，Service Discovery 按服务名查出实例的地址。启动配置只回答「去哪、我是谁」；超时和功能开关留在 Nacos 的那份配置集里。</p>
+<p>如果 <code>order-api</code> 改成容器，跑在 K8s 里，部署这一段换人。Deployment 写镜像和副本数。连哪个 Nacos、用哪个命名空间，放进 ConfigMap 或 Secret，由 Pod 以环境变量或文件的形式读到。kubelet 负责把容器拉起来，并在容器退出后按清单处理。这条路径不再为这个服务写 systemd unit。进程起来之后的 Nacos 那一段仍然在：它还是用启动配置去拉业务配置、注册自己。</p>
+<p>两种部署方式可以出现在同一个系统里，例如 Nacos 自己跑在虚拟机上，业务服务跑在集群里。它们管的对象不同。一个 <code>order-api</code> 进程只选一种方式拉起：要么 systemd，要么 Deployment。Ansible 维持的是「这台机器上的文件和这个 unit」。K8s 维持的是「集群里有几个符合清单的 Pod」。</p>
+<p>模板这一层也要分开看。Ansible 的 <code>template</code> 模块使用 Jinja2，写成 <code>{{ app_port }}</code>、<code>{% if %}</code>。Helm chart 使用 Go template，官方模板指南写的是 how to write Go templates，常见形式是 <code>{{ .Values.appPort }}</code>。两边都是「模板加变量，生成最终配置」，语言各用各的。K8s 清单本身也不是 Jinja2 文件。</p>
+<h3 class="sec">对照一下</h3>
+<p>先自己答，再展开。</p>
+<p><b>1.</b> 服务的启动配置和业务配置，分别是谁生成的，又是谁把它交到进程手里？</p>
+<details class="ans"><summary>对照</summary><p>启动配置回答「Nacos 在哪、命名空间是哪个、端口是多少」。路径 A 里，Ansible 在控制机上用 Jinja2 渲染出文件，systemd 通过 EnvironmentFile 交给进程。路径 B 里，Helm 用 Go template 生成 ConfigMap 或 Secret，K8s 把它挂进 Pod。业务配置回答「超时、开关、下游地址」。本例里它存放在 Nacos，由已经启动的进程按启动配置去拉取。改业务配置走 Nacos 的发布，不必重新跑一遍「复制 jar、重写 unit」。</p></details>
+<p><b>2.</b> Ansible 和 Helm 都在用模板。它们的模板语言有什么不同？</p>
+<details class="ans"><summary>对照</summary><p>Ansible 的 template 模块用 Jinja2。Helm chart 的 <code>templates/</code> 用 Go template，这是 Helm 文档 Chart Template Guide 开头写明的。思路相近：一份模板，多套变量，生成最终文件。语法不同，也不能把 Jinja2 的 <code>{% for %}</code> 直接贴进 Helm 模板。</p></details>
+<p><b>3.</b> 这个服务改到 K8s 里跑之后，systemd 和 Nacos 还各在不在这条链上？</p>
+<details class="ans"><summary>对照</summary><p>systemd 退出这条链。副本、重启、挂载改由 Deployment 和 kubelet 负责，不再给同一个进程写 unit。Nacos 还在。容器起来后仍然要有启动配置，才能去 Nacos 拉业务配置并注册实例。Ansible 如果还出现，做的是另一件事，例如准备节点，而不是和 Deployment 一起争夺这个 Java 进程。</p></details>
+<h4>这一节的原文</h4>
+<ul>
+<li><a href="https://nacos.io/en/docs/latest/concepts/" target="_blank" rel="noopener">Nacos Concepts</a>：Configuration、Namespace、Data ID、Service Discovery、Instance。</li>
+<li><a href="https://helm.sh/docs/chart_template_guide/" target="_blank" rel="noopener">Helm · The Chart Template Developer's Guide</a>：开头说明模板用来生成 Kubernetes 能认识的 YAML，并写明要看 how to write Go templates。Getting Started 一节说明 <code>templates/</code> 会送进模板引擎，<code>values.yaml</code> 是默认值。</li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" target="_blank" rel="noopener">Kubernetes · Deployments</a>：用清单声明 Pod 的期望状态。</li>
+<li><a href="https://kubernetes.io/docs/concepts/configuration/configmap/" target="_blank" rel="noopener">Kubernetes · ConfigMaps</a> 和 <a href="https://kubernetes.io/docs/concepts/configuration/secret/" target="_blank" rel="noopener">Secrets</a>：把启动配置放进集群对象，再挂给 Pod。</li>
+<li>本站已有的 K8s 命令与排障在 <a href="k8s-path.html">近期路线</a>，和这一页互不替代。</li>
+</ul>
+
+<h2 id="concepts">概念</h2>
+<p>每个概念都按四栏来记：是什么、为什么这样设计、什么时候会出问题、怎么验证。例子都围绕 <code>order-api</code>。</p>
+
+<h3 id="c-ansible">Ansible</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>装在控制机上的自动化工具。你用它描述远程系统的期望状态，由它去达成。官方 Getting started 把一套环境分成三块：control node、inventory、managed node。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>部署逻辑集中在一台控制机上，业务机只负责被管理。playbook 放进版本库之后，换一个人、换一次发布，跑的是同一份描述，而不是各自收藏的 shell 脚本。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>控制机的 Ansible 版本和你阅读的文档不是同一代时，模块名字会不一样。本页链接的是文档站当前的 latest。动手前用 <code>ansible --version</code> 看自己的版本，模块以 <code>ansible-doc 模块名</code> 为准。</p></div>
+<div class="card"><h4>怎么验证</h4><p>控制机能执行 <code>ansible-playbook --version</code>。下一步的 localhost 练习跑通，说明控制机这一侧已经可用。</p></div>
+</div>
+
+<h3 id="c-ssh">无代理和 SSH</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>目标机不安装 Ansible，也没有一个 Ansible 守护进程。控制机用 SSH 和已有的系统账号登录，把要执行的 module 送过去。官方 Introduction 把这叫做 Agent-less architecture，并写明用 SSH 和现有操作系统凭据访问远程机器。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>少一个必须在每台机器上升级的代理，就少一条会掉线、会过期的通道。<a href="https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html" target="_blank" rel="noopener">Installing Ansible</a> 写明：Ansible 装在控制机这一台；管理节点不需要安装 Ansible，但跑大多数 module 时需要 Python，以及一个能 SSH 登录的账号。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>SSH 通了，任务仍可能失败：账号没有权限、主机密钥变了、目标机没有 Python。网络设备的 module 是例外，安装文档单独写了它们不要求目标上有 Python。密钥口令、sudo 密码都不会在 SSH 通道里弹出来让你手填，官方建议用 ssh-agent，提权密码用 <code>--ask-become-pass</code>。</p></div>
+<div class="card"><h4>怎么验证</h4><p>先在控制机上 <code>ssh 用户@app-a.example.com</code> 能登录。再跑一个只读任务，例如 <code>ansible app -i inventory.ini -m ansible.builtin.ping</code>。本页第二步改用 <code>ansible_connection=local</code>，就是为了在没有第二台机器时仍能把后面的概念跑通。</p></div>
+</div>
+
+<h3 id="c-inventory">inventory</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>管理节点的名单，可以带分组和变量。官方说明：inventory 定义你要自动化的节点，以及这些主机上的变量；分组让你一次选中一批机器。最常见的写法是 INI 或 YAML。即使用户不写分组，Ansible 也有两个默认组：<code>all</code> 和 <code>ungrouped</code>。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>「对哪些机器做」和「做什么」分开。playbook 写 <code>hosts: app</code>，加一台机器只改名单，不必改任务。组和主机上的变量还能表达「这组机器都用这个 Nacos 命名空间，这一台端口不同」。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>play 的 <code>hosts</code> 写了 <code>all</code>，inventory 却是空的。不提供 inventory 时，Ansible 只有一个隐式 localhost，而且它不匹配 <code>all</code>。组名写错时，play 会显示没有匹配到主机，任务不会在你以为的那台机器上执行。</p></div>
+<div class="card"><h4>怎么验证</h4><p><code>ansible-inventory -i inventory.ini --list</code> 能看到组和主机。<code>ansible-inventory -i inventory.ini --host app-a.example.com</code> 能看到合并到这台机器上的变量。</p></div>
+</div>
+<pre class="cmp">[app]
+app-a.example.com
+app-b.example.com
+
+[app:vars]
+nacos_namespace=dev
+app_port=8080</pre>
+
+<h3 id="c-module">module</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>真正去完成一件事的程序。官方在 Creating a playbook 里的定义是：在管理节点上运行的一段代码或二进制。module 按集合组织，建议写成完全限定名，例如 <code>ansible.builtin.file</code>。短名字 <code>file</code> 通常也能用，完全限定名是为了避免和别的集合撞名。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>你声明结果，module 自己决定要不要动。file 模块的 <code>state: directory</code> 表示「这个路径应当是目录」，目录已经在就不再创建。复制、渲染、启动服务各自是一个 module，playbook 不把 <code>mkdir</code>、<code>cp</code>、<code>systemctl</code> 的细节散落在 shell 里。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>选错了 module。copy 的文档写明：文件内容需要插入变量时，用 template 模块；把变量写进 copy 的 <code>content</code>，结果不可预期。另外，command 这类模块只是把一条命令再执行一遍，幂等要靠 <code>creates</code> 或 <code>changed_when</code> 自己补，见后面的幂等一节。</p></div>
+<div class="card"><h4>怎么验证</h4><p><code>ansible-doc ansible.builtin.file</code> 能打开本地文档。第二步会各用一次 file、copy、template，看它们的任务行是 <code>changed</code> 还是 <code>ok</code>。</p></div>
+</div>
+
+<h3 id="c-task">task</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>对一个 module 的一次调用，加上名字和参数。Creating a playbook 的定义是：task 指向单个 module，规定 Ansible 要执行的操作。名字会出现在运行输出里，所以要写成「创建安装目录」这种人能读的句子。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>输出、失败、是否改动，都按 task 汇报。一个 task 只做一件事，失败时你知道停在「渲染启动配置」，而不是停在一段 200 行的脚本中间。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>一个 task 里塞进整段 shell，后面的幂等和 changed 都很难判断。task 名字和实际做的事不一致时，排障会看错地方。</p></div>
+<div class="card"><h4>怎么验证</h4><p>跑 playbook 时，每个 <code>TASK [名字]</code> 下面都有一行 <code>ok</code>、<code>changed</code> 或 <code>failed</code>。名字和结果对得上，这个 task 就写清楚了。</p></div>
+</div>
+
+<h3 id="c-play">play</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>一批有序的 task，作用到 inventory 里匹配到的机器。官方定义：play 是映射到管理节点的有序 task 列表。一个 play 至少要有 <code>hosts</code> 和一个 task。playbook 介绍里写：play 用 pattern 选出机器。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>一次发布常常要先动一批机器，再动另一批。多个 play 按顺序来，就可以先准备公共目录，再部署 <code>order-api</code>，而不是把所有机器都塞进同一个 hosts。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p><code>hosts: app</code> 写成了 <code>hosts: all</code>，测试用的 localhost 或别的组也会被选中。play 上的 <code>become: true</code> 会让这个 play 里的每个 task 都提权，写错范围时影响面很大。</p></div>
+<div class="card"><h4>怎么验证</h4><p>输出里第一行是 <code>PLAY [play 的 name]</code>，下面只出现匹配到的主机名。用 <code>--list-hosts</code> 可以只看会选中谁，先不执行任务。</p></div>
+</div>
+
+<h3 id="c-playbook">playbook</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>YAML 文件，内容是一个或多个 play 组成的列表，从上到下执行。官方把它叫做自动化的蓝图，也叫做可重复使用的配置管理和多机器部署。放进版本库之后，用同一份文件去推行新配置，或确认远程系统是否仍然符合描述。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>部署步骤有顺序：先有目录，才能放 jar；先有 unit，systemd 才能启动。playbook 把顺序写死，又把「对哪些机器」留给 inventory。人读 YAML 就能评审，不必从 bash 的条件分支里猜。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>YAML 缩进错一位，整个文件解析失败，任何机器都不会被改。把密码直接写进 playbook 并提交，会跟着仓库扩散。那种内容属于另一个话题（Ansible Vault），本页的例子里没有密码。</p></div>
+<div class="card"><h4>怎么验证</h4><p><code>ansible-playbook -i inventory.ini deploy-local.yml --syntax-check</code> 先查语法。<code>--check</code> 是试运行，file、copy、template 都支持 check mode，可以在真正改文件之前看它预测哪些任务会 changed。</p></div>
+</div>
+
+<h3 id="c-vars">变量，以及常用的几层优先级</h3>
+<p>变量就是 playbook 里会变化的那些值：端口、目录、Nacos 地址。官方建议同一个变量只在一个地方定义，用团队约定避免互相覆盖。优先级仍然要认识，因为同名变量一旦出现在两处，Ansible 会按固定顺序取一个。</p>
+<p>官方 <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_variables.html" target="_blank" rel="noopener">Using variables</a> 的 Understanding variable precedence 从低到高列了 22 档。下面只留部署时反复碰到的几层，顺序和那一节一致，跳过的档位不在这里展开。</p>
+<div class="twrap"><table class="t">
+<tr><th>从低到高</th><th>写在哪</th><th>部署时用来做什么</th></tr>
+<tr><td>role defaults</td><td><code>roles/某角色/defaults/main.yml</code></td><td>角色自带的默认值，故意最低，方便被库存或命令行盖住。官方写明 defaults 是 very low precedence。</td></tr>
+<tr><td>inventory 变量</td><td>组的 <code>group_vars</code>、主机的 <code>host_vars</code>，或直接写在 inventory 里</td><td>和「哪台机器、哪一组」绑在一起。主机变量盖住组变量。官方在这中间还有更细的分档，本页不拆开。</td></tr>
+<tr><td>facts</td><td>Ansible 连上机器后采集，放在 <code>ansible_facts</code></td><td>机器自己的事实，例如主机名、系统家族。它高于 inventory 变量，低于 play vars。</td></tr>
+<tr><td>play vars</td><td>某个 play 里的 <code>vars:</code></td><td>只给这一次 play 用的值。能盖住同名的 fact 和 inventory 变量。</td></tr>
+<tr><td>role vars</td><td><code>roles/某角色/vars/main.yml</code></td><td>角色认定的值，优先级高，会盖住 play vars 和 inventory。它和 defaults 是两个目录。</td></tr>
+<tr><td>register 与 set_fact</td><td>任务执行之后</td><td>把上一个任务的结果留下来给后面的任务或模板用。本次运行里设下的值，优先级高于 role vars。</td></tr>
+<tr><td>extra vars</td><td>命令行 <code>-e</code></td><td>官方写明 always win precedence。适合临时指定一次环境，不适合把日常配置都堆在命令行里。</td></tr>
+</table></div>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>同名变量会互相覆盖。上表越往下，越能盖住上面的值。命令行里的 <code>-u</code> 这类是连接参数，官方把它放在变量优先级的第 1 档，并注明它们不是变量。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>默认值要容易被换掉，所以 role defaults 放得很低。和某台机器绑定的值放在 inventory，换环境只换名单和变量文件。临时覆盖放在 <code>-e</code>，一次发布可以指定命名空间，又不会改仓库里的文件。role 的 <code>vars/</code> 放得高，是因为那是角色作者认为「用这个角色就该是这个值」的位置。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>把应能被环境盖住的端口写进了 <code>vars/main.yml</code>，你在 play vars 或 group_vars 里改了，结果没生效。<code>-e</code> 用过一次忘了，下次排障时仓库里的值和实际值对不上。inventory 里的变量若和 fact 同名，用到的是 fact。</p></div>
+<div class="card"><h4>怎么验证</h4><p>在 play 里加一个 task：<code>ansible.builtin.debug: var: nacos_namespace</code>。分别用 group_vars 和 <code>-e nacos_namespace=prod</code> 各跑一次，看打印出来的值。官方 Tips on where to set variables 给了该把哪一类值放进 inventory、defaults 还是 role vars 的建议。</p></div>
+</div>
+
+<h3 id="c-facts">facts</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>Ansible 从目标机上发现的信息，不是你写进文件的配置。操作系统、地址、文件系统都在 <code>ansible_facts</code> 里。默认每个 play 开始时会自动跑一个叫 Gathering Facts 的任务。官方也允许用 <code>gather_facts: false</code> 关掉，或用 <code>gather_subset</code> 只采一部分。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>模板有时需要机器自己的值，例如把主机名写进配置。这些值不该由人抄进 inventory，机器改过之后抄写的副本会过期。facts 是现场读出来的。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>模板用了 <code>ansible_facts['hostname']</code>，play 又写了 <code>gather_facts: false</code>，渲染会因为变量不存在而失败。采集全部 facts 也会让每次运行多一次 SSH。本页的 localhost 练习关掉了采集，因为那三个任务用不到它。</p></div>
+<div class="card"><h4>怎么验证</h4><p>对一台已经配好 SSH 的机器执行 <code>ansible 主机 -i inventory.ini -m ansible.builtin.setup</code>，看返回的 JSON。这就是 facts 的原文。官方 Discovering variables 一节有同样的命令。</p></div>
+</div>
+
+<h3 id="c-idem">幂等，以及 changed 和 ok</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p><a href="https://docs.ansible.com/projects/ansible/latest/reference_appendices/glossary.html" target="_blank" rel="noopener">Glossary</a> 对 Idempotency 的定义是：做一次和在中间没有别的动作时重复做，结果一样。playbook 介绍里的 Desired state and idempotency 写明：多数 module 会先检查期望状态是否已经达到，达到了就不再动作。file 模块的资源模型也是这个意思：模式已经是 <code>0644</code> 就不再 chmod。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>安装和升级才能共用一份 playbook。第一次创建目录，第二次发现目录已在，就停手。发布系统可以定时再跑一遍，用来确认机器没有漂走，而不是每次都推倒重来。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>不是每个 module 都这样。playbook 介绍明确写了：不确定就先在沙箱里重复跑。command 的 <code>creates</code> 可以在目标文件已经存在时跳过这条命令；一条命令算不算 changed，用 <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_error_handling.html" target="_blank" rel="noopener">Error handling in playbooks</a> 的 Defining “changed” 里的 <code>changed_when</code> 定义。file 的 <code>state: touch</code> 在文档里写明会更新时间，因此总是 changed，除非把 modification_time 和 access_time 设为 preserve。systemd 的 <code>restarted</code> 每次都会重启服务，见 handler 一节。</p></div>
+<div class="card"><h4>怎么验证</h4><p>同一份 playbook 连跑两次。任务那一行的 <code>changed</code> 表示这次改了目标，<code>ok</code> 表示这次成功而且没有改。结尾的 PLAY RECAP 里，<code>ok</code> 统计的是成功的任务，包含那些 changed 的；<code>changed</code> 才是其中真正改动的数量。第二步有一份已经跑过的数字。</p></div>
+</div>
+<p>Return Values 页把 <code>changed</code> 定义成一个布尔值：这个任务是否不得不改动目标。Creating a playbook 的示例里，每个任务行都是 <code>ok</code>，RECAP 是 <code>ok=3 changed=0</code>，并说明 <code>ok</code> 表示任务成功。</p>
+
+<h3 id="c-handler">handler 和 notify</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>handler 是只有被通知到才执行的 task。task 在自己发生 changed 时，用 <code>notify</code> 点名要跑的 handler。官方开头的例子就是：配置变了才重启服务，配置没变就不重启。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>复制 jar、渲染环境文件、写 unit，可能各改一次。如果每个 task 后面都重启，一次发布会重启三四次。handler 在这段 tasks 结束时才跑，而且同名通知无论来几次只执行一次。多个 handler 的执行顺序是它们在 <code>handlers</code> 里写下的顺序，不是 <code>notify</code> 列表里的顺序。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>名字差一个字就对不上。ansible-core 2.16 上，notify 了一个不存在的名字时，运行直接失败，提示 handler was not found，服务不会按你的设想重启。另外，<code>systemd_service</code> 的 <code>state: restarted</code> 文档写明总会重启；<code>started</code> 和 <code>stopped</code> 才是「已经是这个状态就不再发命令」。把 restarted 放进每次都执行的 task，幂等就没了。handler 的名字里不要放 <code>{{ }}</code>，官方说明这种名字会在很早的时候渲染，变量还没有值时整个 play 会失败。</p></div>
+<div class="card"><h4>怎么验证</h4><p>先跑一遍，确认 handler 执行了。什么都不改再跑一遍，notify 它的那些 task 应是 <code>ok</code>，handler 段不再出现。只改模板里的端口再跑，应当看到模板任务 <code>changed</code>，并且 handler 只执行一次。</p></div>
+</div>
+<p>若必须在 play 中间就重启，而不是等到这段 tasks 结束，官方 meta 模块的例子是 <code>ansible.builtin.meta: flush_handlers</code>。它把到目前为止已经通知到的 handler 立刻跑掉。第四步的部署用了这个动作，让 systemd 先重新读入 unit，再做「服务应当处于 started」的检查。</p>
+
+<h3 id="c-role">role 是做什么的</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>一套约定好的目录，把相关的变量、文件、任务、handler 和模板放在一起，好拿去复用。官方列出的主要目录有 <code>tasks</code>、<code>handlers</code>、<code>templates</code>、<code>files</code>、<code>vars</code>、<code>defaults</code>、<code>meta</code>。一个 role 至少要有其中一种，用不到的目录可以不建。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>一个文件里的 playbook 足够学会整条链。服务一多，每个服务都有自己的任务、模板和默认变量，拆成 role 之后，play 只写成「对 app 组应用 order-api 这个 role」。别人接手时知道模板一定在 <code>templates/</code>，默认值一定在 <code>defaults/main.yml</code>。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>最常见的是把 <code>defaults/main.yml</code> 和 <code>vars/main.yml</code> 当成同一个文件。前者很低，环境可以覆盖；后者很高，会盖住 play 和 inventory。模板放错目录时，template 模块会找不到 src。</p></div>
+<div class="card"><h4>怎么验证</h4><p>打开一个 role，先读 <code>tasks/main.yml</code>，再按里面的 <code>src</code> 去 <code>templates/</code> 找文件，按变量名去 <code>defaults</code> 和库存的 group_vars 对。第二步到第四步故意不用 role，先把一条链在单个目录里看完。</p></div>
+</div>
+
+<h3 id="c-jinja">Jinja2：<code>{{ }}</code>、<code>{% if %}</code>、<code>{% for %}</code>、default</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>Jinja 官方 Template Designer Documentation 把 <code>{{ }}</code> 称作把值印出来的写法，花括号本身不是变量的一部分。控制结构放在 <code>{% %}</code> 里，For 和 If 两节分别讲循环和条件。过滤器写在竖线后面，<code>default</code> 的定义是：值未定义时用你给的默认值，否则用原来的值。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>配置文件是文本。Java 程序要的是渲染之后的 <code>APP_PORT=8080</code>，不是带花括号的模板。把变化的部分留在模板里，10 台机器、两套环境就可以共用一份 <code>app.env.j2</code>。条件和循环是为了「生产环境把日志调高」「有几个下游就写几行」，而不必为每种组合复制一份文件。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p>Jinja 文档写明：变量不存在时的行为取决于嵌入它的程序；Jinja 自己的默认行为是，打印未定义值往往得到空字符串。Ansible 更严。Using variables 建议用 role defaults 避免 undefined-variable errors。本页编写时在 ansible-core 2.16.3 上试过：模板引用了不存在的 <code>missing_name</code>，任务失败，错误是 <code>AnsibleUndefinedVariable</code>，目标文件不会带着空值假装成功。另一个坑是在 <code>{% if %}</code> 里面又写一层 <code>{{ }}</code>。官方 Variables 节说，标签内部访问变量时不要再套花括号。</p></div>
+<div class="card"><h4>怎么验证</h4><p>第三步会改三个地方：变量的值、<code>if</code> 的条件、<code>for</code> 的列表。每改一处就重新跑，只看生成的 <code>app.env</code>。<code>default('public')</code> 可以这样试：把 <code>nacos_namespace</code> 从 vars 里删掉，渲染结果里这一行应是 <code>NACOS_NAMESPACE=public</code>。编写本页时这样跑过一次。</p></div>
+</div>
+<pre class="cmp">NACOS_NAMESPACE={{ nacos_namespace | default('public') }}
+{% if app_profile == 'prod' %}
+LOG_LEVEL=WARN
+{% else %}
+LOG_LEVEL=INFO
+{% endif %}
+{% for item in extra_endpoints %}
+ENDPOINT_{{ loop.index }}={{ item }}
+{% endfor %}</pre>
+<p><code>app_profile</code> 为 <code>dev</code>、列表里有两个地址时，渲染出来是 <code>LOG_LEVEL=INFO</code>，以及 <code>ENDPOINT_1</code>、<code>ENDPOINT_2</code> 两行。改成 <code>prod</code> 之后，只有日志那一行变成 <code>WARN</code>。列表是空的，循环就一行都不写。</p>
+
+<h3 id="c-template">template 模块和 <code>.j2</code> 文件</h3>
+<div class="four">
+<div class="card"><h4>是什么</h4><p>template 模块把控制机上的一份 Jinja2 文件渲染后，写到目标机的 <code>dest</code>。模块文档写明：<code>src</code> 是控制机上的路径，文件必须是 UTF-8。Templating (Jinja2) 一节写明：所有模板渲染都发生在控制机上，任务送到目标机之前已经完成。这样目标机不必安装 Jinja2，传过去的也只是这一台机器需要的结果。</p></div>
+<div class="card"><h4>为什么这样设计</h4><p>渲染要用到 inventory、facts 和 play 里的全部变量，这些数据集中在控制机。若把模板原样拷到 10 台机器再各自渲染，每台机器都要有同一套变量和同一个模板引擎。<code>.j2</code> 是 role 目录示例里的约定，官方在 <code>templates/ntp.conf.j2</code> 旁边注明 templates end in .j2，方便人认出「这还不是最终文件」。模块认的是内容是不是 Jinja2，不靠扩展名才能工作。</p></div>
+<div class="card"><h4>什么时候会出问题</h4><p><code>src</code> 找的是 playbook 或 role 旁边的文件，不是目标机上的路径。文件名写错，任务在控制机上就失败，目标机还没被改。渲染结果和上次完全一样时，任务是 <code>ok</code>，notify 不会触发，服务不会被无故重启。这是你想要的行为；如果你改了变量却忘了保存，也会看到同样的 <code>ok</code>。</p></div>
+<div class="card"><h4>怎么验证</h4><p>渲染后在目标机上打开 <code>dest</code>，里面应当是替换完的文本，没有残留的 <code>{{ }}</code>。再跑一次，这个任务应为 <code>ok</code>。改一个变量再跑，应为 <code>changed</code>，文件内容和新变量一致。</p></div>
+</div>
+
+<h2 id="path">学习路线</h2>
+<p>五步都在这一页。做完一步再做下一步。勾选记在 <a href="todo.html#td-ansible">练习待办</a>，只存在当前浏览器。</p>
+
+<h3 id="s1">第一步 · 用自己的话讲清分工</h3>
+<p>看着 <a href="#chain">上面的六格</a>，不看资料，说出 Ansible、Playbook、Jinja2 各干什么，以及 Jinja2 发生在控制机还是目标机。再对着 <a href="#with-k8s">和 K8s、Nacos 的那一节</a>，说出一条 <code>order-api</code> 从部署到对外服务要经过谁。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/getting_started/index.html" target="_blank" rel="noopener">Getting started with Ansible</a>。读 control node、inventory、managed node 那三段，对照本页第 1、2 格。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/getting_started/introduction.html" target="_blank" rel="noopener">Introduction to Ansible</a>。读 Agent-less architecture、Simplicity、Idempotence and predictability 三条原则。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/getting_started/get_started_playbook.html" target="_blank" rel="noopener">Creating a playbook</a>。读 Playbook、Play、Task、Module 四个定义。先不要照着它的 ping 例子改，下一步用本页的文件。</p>
+<p><span class="tag opt">选读</span> <a href="https://docs.ansible.com/projects/ansible/latest/getting_started/basic_concepts.html" target="_blank" rel="noopener">Ansible concepts</a> 的 Control node、Managed nodes、Inventory、Playbooks、Modules。</p>
+<p><b>1.</b> 控制机、inventory、playbook、module 各管哪一段？Jinja2 插在哪？</p>
+<details class="ans"><summary>对照</summary><p>控制机运行 Ansible。inventory 决定连哪些机器。playbook 按 play 和 task 写出期望状态。每个 task 调用一个 module，由 module 在目标机上落地。template 这个 module 在把文件送出之前，先在控制机上用 Jinja2 渲染。</p></details>
+<p><b>2.</b> 目标机为什么可以不装 Ansible？它仍然需要什么？</p>
+<details class="ans"><summary>对照</summary><p>控制机通过 SSH 把 module 送过去执行，所以目标机没有 Ansible 守护进程。安装文档要求：一个能 SSH 登录的账号，以及跑多数 module 所需的 Python。Jinja2 只要求装在控制机上。</p></details>
+<p><b>3.</b> playbook、play、task 谁包含谁？</p>
+<details class="ans"><summary>对照</summary><p>playbook 是 play 的列表。一个 play 选出一批机器，里面是有序的 task。一个 task 调用一个 module。</p></details>
+
+<h3 id="s2">第二步 · 在 localhost 跑一个最小 playbook</h3>
+<p>在你自己的电脑上建一个目录，放进下面三个文件。它们只写 <code>/tmp/order-api</code>，不碰 systemd，也不需要 root。编写本页时用 ansible-core 2.16.3 对 localhost 跑过，输出记在这一节末尾。你机器上的原文以你的终端为准。</p>
+<p>目录名可以用 <code>ansible-java-demo</code>。三个文件放在一起。</p>
+<p><code>inventory.ini</code></p>
+<pre class="cmp">localhost ansible_connection=local</pre>
+<p><code>app.env.j2</code></p>
+<pre class="cmp">APP_NAME={{ app_name }}
+APP_PORT={{ app_port }}
+NACOS_SERVER={{ nacos_server }}
+NACOS_NAMESPACE={{ nacos_namespace }}</pre>
+<p><code>deploy-local.yml</code></p>
+<pre class="cmp">- name: 在本机准备 order-api 的目录和启动配置
+  hosts: localhost
+  gather_facts: false
+  vars:
+    app_name: order-api
+    app_port: 8080
+    nacos_server: nacos.example.com
+    nacos_namespace: dev
+  tasks:
+    - name: 创建安装目录
+      ansible.builtin.file:
+        path: /tmp/order-api
+        state: directory
+        mode: "0755"
+
+    - name: 放一份不含变量的说明
+      ansible.builtin.copy:
+        dest: /tmp/order-api/README.txt
+        mode: "0644"
+        content: |
+          order-api 的安装目录。
+          会随环境变化的启动配置在 app.env，由模板生成。
+
+    - name: 用模板生成启动配置
+      ansible.builtin.template:
+        src: app.env.j2
+        dest: /tmp/order-api/app.env
+        mode: "0644"</pre>
+<p>在该目录执行两次：</p>
+<pre class="cmp">ansible-playbook -i inventory.ini deploy-local.yml
+ansible-playbook -i inventory.ini deploy-local.yml</pre>
+<p>然后打开 <code>/tmp/order-api/app.env</code> 和 <code>README.txt</code>。说明文件里没有花括号，是因为 copy 的 <code>content</code> 不负责渲染。启动配置里应当已经是 <code>APP_PORT=8080</code> 这种最终文本。</p>
+<p>编写时的结果：第一次三个任务行都是 <code>changed</code>，RECAP 为 <code>ok=3 changed=3</code>。第二次三个任务行都是 <code>ok</code>，RECAP 为 <code>ok=3 changed=0</code>。第一次的 <code>ok</code> 也是 3，因为 RECAP 的 <code>ok</code> 把成功的 changed 任务一并计入。<code>changed=3</code> 才表示三件事情都改了磁盘。若你第二次仍看到 <code>changed</code>，先看是不是模式和文件内容与 playbook 里写的不一致，不要为了变绿去删目录再跑。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/inventory_guide/connection_details.html" target="_blank" rel="noopener">Connection methods and details</a> 的 Running against localhost。对照其中 <code>ansible_connection=local</code> 那一行。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/inventory_guide/intro_inventory.html" target="_blank" rel="noopener">How to build your inventory</a> 的 Inventory basics: formats, hosts, and groups，以及 Default groups。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/file_module.html" target="_blank" rel="noopener">ansible.builtin.file</a> 的 Synopsis，以及 Examples 里 Create a directory if it does not exist。<code>state: directory</code> 会在需要时创建中间目录。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/copy_module.html" target="_blank" rel="noopener">ansible.builtin.copy</a> 的 Synopsis 最后一条：需要在文件里插入变量时改用 template；<code>content</code> 参数那一行写明它用于直接指定文件内容。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/template_module.html" target="_blank" rel="noopener">ansible.builtin.template</a> 的 Synopsis：模板由 Jinja2 处理，<code>src</code> 在控制机上。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html" target="_blank" rel="noopener">Ansible playbooks</a> 的 Desired state and idempotency。再回头看 Creating a playbook 输出说明里对 <code>ok</code> 和 PLAY RECAP 的解释。</p>
+<p><b>1.</b> 第二次运行，三个任务行应当是什么？RECAP 里的 <code>ok</code> 和 <code>changed</code> 怎么区分？</p>
+<details class="ans"><summary>对照</summary><p>目录、说明文件、渲染结果都已经符合描述，三个任务行是 <code>ok</code>，RECAP 里 <code>changed=0</code>。任务行上的 <code>ok</code> 表示成功且没改目标，<code>changed</code> 表示成功而且改了。<code>ok</code> 这一栏统计成功次数，第一次三个 changed 时它同样是 3。</p></details>
+<p><b>2.</b> 为什么说明用 copy，启动配置用 template？</p>
+<details class="ans"><summary>对照</summary><p>说明文件没有变量，copy 把固定内容写到目标即可。启动配置里有 <code>{{ }}</code>，要由 template 在控制机上渲染。copy 的文档要求这种文件改用 template，并写明把变量放进 <code>content</code> 的结果不可预期。</p></details>
+<p><b>3.</b> 这一步为什么要写 <code>ansible_connection=local</code>？</p>
+<details class="ans"><summary>对照</summary><p>这样控制机把自己当成目标，不走 SSH。官方 Running against localhost 给出了同一行写法。它只为了在一台电脑上把 file、copy、template 跑通。真正部署到 <code>app-a.example.com</code> 时，连接方式回到 SSH。</p></details>
+
+<h3 id="s3">第三步 · 改 Jinja2，看生成的配置怎么变</h3>
+<p>在第二步的文件上改，不要另起一份。把 <code>deploy-local.yml</code> 的 <code>vars</code> 补成：</p>
+<pre class="cmp">    app_name: order-api
+    app_port: 8080
+    nacos_server: nacos.example.com
+    nacos_namespace: dev
+    app_profile: dev
+    extra_endpoints:
+      - http://pay.example.com
+      - http://user.example.com</pre>
+<p>把 <code>app.env.j2</code> 换成：</p>
+<pre class="cmp">APP_NAME={{ app_name }}
+APP_PORT={{ app_port }}
+NACOS_SERVER={{ nacos_server }}
+NACOS_NAMESPACE={{ nacos_namespace | default('public') }}
+{% if app_profile == 'prod' %}
+LOG_LEVEL=WARN
+{% else %}
+LOG_LEVEL=INFO
+{% endif %}
+{% for item in extra_endpoints %}
+ENDPOINT_{{ loop.index }}={{ item }}
+{% endfor %}</pre>
+<p>再执行一次 <code>ansible-playbook -i inventory.ini deploy-local.yml</code>。前两个任务应仍是 <code>ok</code>，模板那一个是 <code>changed</code>，因为生成的文本变了。编写时得到的 <code>app.env</code> 是：</p>
+<pre class="cmp">APP_NAME=order-api
+APP_PORT=8080
+NACOS_SERVER=nacos.example.com
+NACOS_NAMESPACE=dev
+LOG_LEVEL=INFO
+ENDPOINT_1=http://pay.example.com
+ENDPOINT_2=http://user.example.com</pre>
+<p>接着只做三处改动，每次改完都重新跑，并保存那一版 <code>app.env</code>：</p>
+<ul>
+<li>把 <code>app_port</code> 改成 <code>8081</code>。只有端口那一行变，模板任务 <code>changed</code>。</li>
+<li>把 <code>app_profile</code> 改成 <code>prod</code>。<code>LOG_LEVEL</code> 变成 <code>WARN</code>。</li>
+<li>在 <code>extra_endpoints</code> 再加一个 <code>http://inventory.example.com</code>。文件末尾多出 <code>ENDPOINT_3</code>。</li>
+</ul>
+<p>最后把 <code>nacos_namespace</code> 整行从 vars 里删掉再跑。因为模板写了 <code>default('public')</code>，这一行变成 <code>NACOS_NAMESPACE=public</code>。编写时删掉变量后得到的就是这个值。若把过滤器也去掉，同时变量不存在，任务会因 <code>AnsibleUndefinedVariable</code> 失败。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_templating.html" target="_blank" rel="noopener">Templating (Jinja2)</a>。重点是开头两段：Ansible 用 Jinja2 取变量和 facts；All templating happens on the Ansible control node。页里的 Jinja2 Example 展示了 <code>templates/test.j2</code> 和 <code>{{ ansible_facts['hostname'] }}</code>。</p>
+<p><span class="tag req">必读</span> <a href="https://jinja.palletsprojects.com/en/stable/templates/" target="_blank" rel="noopener">Jinja · Template Designer Documentation</a>。读 Variables（<code>{{ }}</code> 是打印，标签内部不要再套一层花括号）、List of Control Structures 下面的 For 和 If、Filters，以及 List of Builtin Filters 里的 <code>default()</code>。</p>
+<p><b>1.</b> 模板在哪一台机器上渲染？</p>
+<details class="ans"><summary>对照</summary><p>在控制机上，发生在任务被送到目标机之前。localhost 练习里控制机和目标是同一台，所以不容易看出来。官方 Templating 一节写了这样做的原因：目标机不必安装 Jinja2，传过去的只有这一份结果。</p></details>
+<p><b>2.</b> <code>app_profile</code> 改成 <code>prod</code> 之后，哪一行变？列表多一项，文件多出什么？</p>
+<details class="ans"><summary>对照</summary><p><code>LOG_LEVEL</code> 从 <code>INFO</code> 变成 <code>WARN</code>。循环按列表长度写 <code>ENDPOINT_序号</code>，多一个地址就多一行 <code>ENDPOINT_3</code>。别的行保持不变。</p></details>
+<p><b>3.</b> <code>default('public')</code> 在变量缺失时做什么？不用它、变量也不存在时呢？</p>
+<details class="ans"><summary>对照</summary><p>过滤器在值未定义时改用 <code>public</code>，所以文件里能看到 <code>NACOS_NAMESPACE=public</code>，任务成功。去掉过滤器后，Ansible 把未定义变量当成错误，template 任务失败，不会写成空字符串还报成功。</p></details>
+
+<h3 id="s4">第四步 · 把一次服务部署串起来</h3>
+<p>这一步是路径 A 的完整形状：目录、jar、启动配置、systemd unit、配置变化时才重启，最后检查服务处于 started。它需要一台你有权改动的 Linux、可用的 <code>java</code> 命令，以及 sudo（play 里的 <code>become: true</code>）。不要在第二步那个 localhost 练习上直接跑，<code>/tmp/order-api</code> 也不是 systemd 的安装位置。</p>
+<p>本页没有在一台真实的多机环境上执行下面这份 playbook。module 的参数对照的是当前官方文档。跑起来之后，以你的 RECAP 为准。</p>
+<p>控制机目录：</p>
+<pre class="cmp">deploy/
+  inventory.ini
+  order-api.yml
+  app.env.j2
+  order-api.service.j2
+  files/order-api.jar</pre>
+<p><code>files/order-api.jar</code> 用你已经构建好的包。playbook 不编译 Java。没有这个文件时，copy 任务会失败，这是预期，不要改去删除目标目录来「重试」。</p>
+<p><code>inventory.ini</code></p>
+<pre class="cmp">[app]
+app-a.example.com
+app-b.example.com
+
+[app:vars]
+app_port=8080
+nacos_server=nacos.example.com
+nacos_namespace=dev</pre>
+<p><code>app.env.j2</code> 用第二步那四行即可。若把第三步的 <code>if</code> 和 <code>for</code> 留在这份模板里，就要把 <code>app_profile</code> 和 <code>extra_endpoints</code> 也写进 vars，否则渲染会因为变量不存在而失败。<code>order-api.service.j2</code>：</p>
+<pre class="cmp">[Unit]
+Description={{ app_name }}
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory={{ install_dir }}
+EnvironmentFile={{ install_dir }}/app.env
+ExecStart=/usr/bin/java -jar {{ install_dir }}/{{ app_name }}.jar
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre>
+<p><code>order-api.yml</code></p>
+<pre class="cmp">- name: 部署 order-api 并由 systemd 托管
+  hosts: app
+  become: true
+  vars:
+    app_name: order-api
+    install_dir: /opt/order-api
+  tasks:
+    - name: 安装目录存在
+      ansible.builtin.file:
+        path: "{{ install_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: 放置 jar
+      ansible.builtin.copy:
+        src: files/order-api.jar
+        dest: "{{ install_dir }}/{{ app_name }}.jar"
+        mode: "0644"
+      notify: 重启 order-api
+
+    - name: 渲染启动配置
+      ansible.builtin.template:
+        src: app.env.j2
+        dest: "{{ install_dir }}/app.env"
+        mode: "0644"
+      notify: 重启 order-api
+
+    - name: 渲染 systemd unit
+      ansible.builtin.template:
+        src: order-api.service.j2
+        dest: /etc/systemd/system/order-api.service
+        mode: "0644"
+      notify:
+        - 重新加载 systemd
+        - 重启 order-api
+
+    - name: 让已通知的 handler 先执行
+      ansible.builtin.meta: flush_handlers
+
+    - name: 服务已启用并且在运行
+      ansible.builtin.systemd_service:
+        name: order-api
+        enabled: true
+        state: started
+
+  handlers:
+    - name: 重新加载 systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: 重启 order-api
+      ansible.builtin.systemd_service:
+        name: order-api
+        state: restarted</pre>
+<p>读的时候抓住这几件事。</p>
+<ul>
+<li>jar、启动配置、unit 只有在内容变化时才是 <code>changed</code>，才会 notify。三个任务通知的是同一个重启 handler，handler 只跑一次。</li>
+<li><code>重新加载 systemd</code> 写在 handlers 列表的前面。unit 变了，会先 daemon-reload，再重启。这个顺序来自 handlers 的定义顺序。</li>
+<li><code>flush_handlers</code> 让这两件事先发生，后面的 <code>state: started</code> 再做检查。官方 meta 模块把 <code>flush_handlers</code> 解释成：立刻运行到目前为止已经通知到的 handler，而不是只在 play 末尾。<code>started</code> 在文档里是幂等的：服务已经在跑，就不再发启动命令。<code>enabled: true</code> 表示开机要拉起，已经启用则不再改。</li>
+<li><code>state: restarted</code> 只出现在 handler 里。文档写明 restarted 总会让 unit 再启动一次，所以不能放进每次都执行的 task。</li>
+<li>当前文档把模块命名为 <code>ansible.builtin.systemd_service</code>，并写明 <code>ansible.builtin.systemd</code> 是保留的别名。你本机若只有旧名字，用 <code>ansible-doc</code> 能打开的那一个，<code>state</code> 的含义以那一页为准。</li>
+</ul>
+<p>首次安装和升级用的是同一份文件。第一次：目录和文件都不存在，三个放置任务都是 <code>changed</code>，handler 执行 <code>restarted</code>，最后的 <code>started</code> 再确认服务在运行。以后只换了新的 jar：copy 是 <code>changed</code>，配置和 unit 是 <code>ok</code>，仍然只重启一次。什么都没换：三个放置任务都是 <code>ok</code>，没有 notify，handler 不跑，started 也是 <code>ok</code>。</p>
+<p>不要在每次运行时删掉 <code>/opt/order-api</code>。这个目录是安装位置，里面有正在使用的 jar、刚渲染的启动配置，也可能有你后来放进去的日志或本地快照。删掉再创建会让每次运行都变成 changed，服务会被拆掉再装上，和「已经符合期望就不动」是相反的做法。升级应当替换有变化的那个文件。file 模块的 <code>state: absent</code> 是另一类意图：你明确要求这个路径不再存在。它不适合写进每次发布都要跑的任务里。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_handlers.html" target="_blank" rel="noopener">Handlers: running operations on change</a>。读 Notifying handlers：notify、只在 changed 时触发、同一次里通知多次也只执行一次、执行顺序按 handlers 的定义顺序。Using variables with handlers 说明不要把变量写进 handler 的名字。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/systemd_service_module.html" target="_blank" rel="noopener">ansible.builtin.systemd_service</a>。读 Synopsis 里的改名说明，以及 <code>state</code> 参数：<code>started</code> 和 <code>stopped</code> 是幂等的，<code>restarted</code> 总会重启。<code>daemon_reload</code> 表示在做别的操作之前先让 systemd 重新读入 unit。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/meta_module.html" target="_blank" rel="noopener">ansible.builtin.meta</a> 的 Parameters 里对 <code>flush_handlers</code> 的说明，以及 Examples 里 Force all notified handlers to run at this point 那一段。</p>
+<p><b>1.</b> 为什么重启放在 handler 里，而不是跟在每个复制任务后面？</p>
+<details class="ans"><summary>对照</summary><p>一次发布里 jar、启动配置、unit 可能同时变化。handler 把多次 notify 收成一次重启，并且只在对应任务真的 changed 时才收到通知。配置没变就没有重启。三个任务各写一条 <code>state: restarted</code>，则会重启三次，而且每次运行都会重启，因为 restarted 本身不是「已经重启过就跳过」。</p></details>
+<p><b>2.</b> <code>state: started</code> 和 <code>state: restarted</code> 差在哪？</p>
+<details class="ans"><summary>对照</summary><p><code>started</code> 表示服务应当在运行，已经在跑就不再发命令，所以可以放在每次都执行的检查里。<code>restarted</code> 每次都会让服务再启动一次，只适合放在「配置已经变了」的 handler 里。</p></details>
+<p><b>3.</b> 为什么首次安装和升级可以是同一份 playbook，而且不该每次删除安装目录？</p>
+<details class="ans"><summary>对照</summary><p>每个任务描述的是期望状态。文件不存在就创建，内容不同就替换，已经相同就报 <code>ok</code>。第一次和以后的差别只体现在哪些任务是 <code>changed</code>。删掉整个目录会毁掉还在使用的 jar、启动配置以及目录里的其他文件，并迫使每次运行都重新创建、重新重启。</p></details>
+
+<h3 id="s5">第五步 · 读一份真实项目的 playbook</h3>
+<p>这一步不提供任何具体项目。你打开自己手头的那份仓库时，按下面的顺序看，并回答后面的问题。角色目录、变量优先级和 handler 的规则都已经在上面写过。</p>
+<ol>
+<li><b>入口命令。</b> 找到别人实际执行的那一行，通常是 <code>ansible-playbook -i 某清单 某文件.yml</code>，有时带 <code>-e</code>。先确认 <code>-i</code> 指向哪份 inventory，<code>-e</code> 盖住了哪些变量。extra vars 优先级最高，不看这一行，你会在错误的文件里改值。</li>
+<li><b>主 playbook。</b> 看有几个 play，每个 play 的 <code>hosts</code> 是哪一组，顺序是不是「先准备、再部署、再检查」。有的文件很短，只是 <code>roles:</code> 下列了几个角色，那任务就不在这个文件里。</li>
+<li><b>安装任务。</b> 在 play 的 <code>tasks</code> 里，或者在 <code>roles/服务名/tasks/main.yml</code>。找出谁创建目录、谁放置程序、谁渲染配置、谁写 unit、谁要求服务 started。看到 <code>state: absent</code> 或删除整个安装目录的任务时，停下来，用第四步的理由判断它是不是「每次发布都该发生」的事。</li>
+<li><b>模板。</b> 按 task 的 <code>src</code> 找到 <code>.j2</code> 文件。区分哪些是启动配置（地址、命名空间、端口），哪些是 unit。变量名先圈出来，再去找定义。</li>
+<li><b>变量文件。</b> 按组去 <code>group_vars</code>，按主机去 <code>host_vars</code>，再看角色的 <code>defaults/main.yml</code> 和 <code>vars/main.yml</code>。同一个名字出现两次时，用 <a href="#c-vars">优先级那一表</a> 判断谁生效，而不是看文件修改时间。</li>
+</ol>
+<p>阅读时问自己这些。答案应当能指到具体文件和具体一行，指不到就还没读完。</p>
+<ul>
+<li>这次会登录哪些机器？依据是入口的 <code>-i</code> 和 play 的 <code>hosts</code>，还是我的猜测？</li>
+<li>哪个任务可能让服务重启？它是 notify 了一个 handler，还是直接 <code>state: restarted</code>？</li>
+<li>模板里的每个变量，定义在 defaults、group_vars，还是只存在于某次命令的 <code>-e</code>？</li>
+<li>如果我把端口改在 group_vars，会被 role 的 <code>vars/main.yml</code> 盖住吗？</li>
+<li>有没有任务会删掉安装目录或数据目录？它有没有 <code>when</code> 限制成「只在拆除时」？</li>
+<li>这个服务若同时有一份 K8s 清单，systemd 的 unit 和 Deployment 是不是在拉起同一个进程？若是，两条路径就叠在同一段上了。</li>
+</ul>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html" target="_blank" rel="noopener">Ansible playbooks</a> 的 Playbook syntax 和 Playbook execution：一个 playbook 是有序的 play，play 里的 task 也从上到下。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_reuse_roles.html" target="_blank" rel="noopener">Roles</a> 的 Role directory structure。对照 <code>tasks/main.yml</code>、<code>handlers/main.yml</code>、<code>templates/</code>、<code>defaults/main.yml</code>、<code>vars/main.yml</code> 各自装什么。注意文档写明 defaults 优先级很低，<code>vars/main.yml</code> 是 high precedence。</p>
+<p><span class="tag req">必读</span> <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_variables.html" target="_blank" rel="noopener">Using variables</a> 的 Understanding variable precedence 和 Tips on where to set variables。</p>
+<p><span class="tag opt">选读</span> <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_vars_facts.html" target="_blank" rel="noopener">Discovering variables: facts and magic variables</a> 的 Ansible facts。模板里出现 <code>ansible_facts</code> 时再读。</p>
+<p><b>1.</b> 打开一份没见过的 playbook，第一眼该看什么？</p>
+<details class="ans"><summary>对照</summary><p>先看真正执行的命令：<code>-i</code> 的名单和 <code>-e</code> 的覆盖。然后看主 playbook 有几个 play、每个 play 的 hosts。任务可能在这个文件里，也可能在它引用的 role 的 <code>tasks/main.yml</code>。还没找到入口就去改模板，很容易改在一次运行不会用到的文件上。</p></details>
+<p><b>2.</b> 同名变量既在 role defaults 里，又在 group_vars 里，还有一次 <code>-e</code>。谁生效？</p>
+<details class="ans"><summary>对照</summary><p>group_vars 盖住 role defaults。<code>-e</code> 再盖住 group_vars。若这个名字还出现在该 role 的 <code>vars/main.yml</code>，role vars 会盖住 group_vars 和 play vars，但仍然盖不住 <code>-e</code>。完整 22 档以 Using variables 那一节为准，这里只回答这三处。</p></details>
+<p><b>3.</b> notify 的名字和 handler 对不上，会怎样？</p>
+<details class="ans"><summary>对照</summary><p>这不是「安静地不重启」。ansible-core 2.16 上运行会失败，错误写明找不到这个 handler。服务不会按你的设想重启。对名字时要逐字相同，包括空格。</p></details>
+
+<p class="meta">做完的标准：能不看这页讲出六格图；localhost 那份 playbook 连跑两次，你能指出哪一次是 changed、哪一次是 ok；能说清启动配置和 Nacos 里的业务配置各自由谁生成；读一份没见过的 playbook 时，能指出入口、任务、模板和变量文件。</p>
+</main></div><script src="assets/search-index.js"></script><script src="assets/nav.js"></script><script src="assets/app.js"></script>
+<!-- built 2026-12-15 --></body></html>
